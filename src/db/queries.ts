@@ -68,9 +68,11 @@ export async function deleteChore(id: number): Promise<void> {
 // 実施履歴の操作
 export async function addChoreLog(chore_id: number, done_at_iso?: string): Promise<number> {
   const db = await getDb();
-  // JSTでの現在時刻、または指定時刻を保存
-  // SQLiteの datetime('now', 'localtime') を使っても良いが、アプリ側で生成する方がテスト容易
-  const dateStr = done_at_iso || new Date().toISOString(); 
+  // JSTでの現在時刻、または指定時刻を生成
+  const date = done_at_iso ? new Date(done_at_iso) : new Date();
+  const jstDate = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  const dateStr = jstDate.toISOString().replace('T', ' ').substring(0, 19);
+
   const result = await db.runAsync(
     'INSERT INTO chore_logs (chore_id, done_at) VALUES (?, ?)',
     chore_id,
