@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, FlatList, StyleSheet, SafeAreaView, Text, TouchableOpacity } from 'react-native';
+import { View, FlatList, StyleSheet, SafeAreaView, Text, TouchableOpacity, KeyboardAvoidingView, Platform, StatusBar } from 'react-native';
 import { ChoreItem } from '../components/ChoreItem';
 import { AddChoreForm } from '../components/AddChoreForm';
 import { getChoresWithLastLog, addChore, updateChore, deleteChore, addChoreLog, ChoreWithLastLog } from '../db/queries';
@@ -47,34 +47,39 @@ export const MainScreen: React.FC = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>TickStack</Text>
-        <View style={styles.headerButtons}>
-          <TouchableOpacity onPress={exportData} style={styles.backupButton}>
-            <Text style={styles.backupButtonText}>退避</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleImport} style={styles.backupButton}>
-            <Text style={styles.backupButtonText}>復元</Text>
-          </TouchableOpacity>
+    <SafeAreaView style={[styles.container, { paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0 }]}>
+      <KeyboardAvoidingView 
+        style={{ flex: 1 }} 
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>TickStack</Text>
+          <View style={styles.headerButtons}>
+            <TouchableOpacity onPress={exportData} style={styles.backupButton}>
+              <Text style={styles.backupButtonText}>退避</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleImport} style={styles.backupButton}>
+              <Text style={styles.backupButtonText}>復元</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      <FlatList
-        data={chores}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <ChoreItem
-            chore={item}
-            onRecord={handleRecord}
-            onUpdate={handleUpdate}
-            onDelete={handleDelete}
-          />
-        )}
-        ListEmptyComponent={<Text style={styles.emptyText}>家事が登録されていません</Text>}
-      />
+        <FlatList
+          data={chores}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <ChoreItem
+              chore={item}
+              onRecord={handleRecord}
+              onUpdate={handleUpdate}
+              onDelete={handleDelete}
+            />
+          )}
+          ListEmptyComponent={<Text style={styles.emptyText}>家事が登録されていません</Text>}
+        />
 
-      <AddChoreForm onAdd={handleAdd} />
+        <AddChoreForm onAdd={handleAdd} />
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 };
