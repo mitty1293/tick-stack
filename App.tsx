@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MainScreen } from './src/screens/MainScreen';
 import { initDb } from './src/db/database';
 
@@ -35,7 +36,11 @@ export default function App() {
     );
   }
 
-  return <MainScreen />;
+  return (
+    <SafeAreaProvider>
+      <MainScreen />
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({

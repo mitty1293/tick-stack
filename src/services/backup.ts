@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import * as DocumentPicker from 'expo-document-picker';
 import { getDb } from '../db/database';
@@ -17,11 +17,11 @@ export async function exportData() {
     const backupData: BackupData = { chores, chore_logs };
     const jsonStr = JSON.stringify(backupData, null, 2);
     
-    const fileUri = FileSystem.documentDirectory + 'tickstack_backup.json';
-    await FileSystem.writeAsStringAsync(fileUri, jsonStr);
+    const file = new FileSystem.File(FileSystem.Paths.document, 'tickstack_backup.json');
+    file.write(jsonStr);
     
     if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(fileUri);
+      await Sharing.shareAsync(file.uri);
     } else {
       alert('共有機能が利用できません');
     }
@@ -43,7 +43,8 @@ export async function importData() {
     }
 
     const fileUri = result.assets[0].uri;
-    const jsonStr = await FileSystem.readAsStringAsync(fileUri);
+    const file = new FileSystem.File(fileUri);
+    const jsonStr = await file.text();
     const backupData = JSON.parse(jsonStr) as BackupData;
 
     if (!backupData.chores || !backupData.chore_logs) {
@@ -53,33 +54,37 @@ export async function importData() {
     const db = await getDb();
     
     // DBを一度クリアしてインポート
-    await db.execAsync(`
-      PRAGMA foreign_keys = OFF;
-      DELETE FROM chore_logs;
-      DELETE FROM chores;
-    `);
+    await db.execAsync('PRAGMA foreign_keys = OFF;');
+    try {
+      await db.withTransactionAsync(async () => {
+        await db.execAsync(`
+          DELETE FROM chore_logs;
+          DELETE FROM chores;
+        `);
 
-    // choresのインポート
-    for (const chore of backupData.chores) {
-      await db.runAsync(
-        'INSERT INTO chores (id, name, target_interval_days) VALUES (?, ?, ?)',
-        chore.id,
-        chore.name,
-        chore.target_interval_days
-      );
+        // choresのインポート
+        for (const chore of backupData.chores) {
+          await db.runAsync(
+            'INSERT INTO chores (id, name, target_interval_days) VALUES (?, ?, ?)',
+            chore.id,
+            chore.name,
+            chore.target_interval_days
+          );
+        }
+
+        // chore_logsのインポート
+        for (const log of backupData.chore_logs) {
+          await db.runAsync(
+            'INSERT INTO chore_logs (id, chore_id, done_at) VALUES (?, ?, ?)',
+            log.id,
+            log.chore_id,
+            log.done_at
+          );
+        }
+      });
+    } finally {
+      await db.execAsync('PRAGMA foreign_keys = ON;');
     }
-
-    // chore_logsのインポート
-    for (const log of backupData.chore_logs) {
-      await db.runAsync(
-        'INSERT INTO chore_logs (id, chore_id, done_at) VALUES (?, ?, ?)',
-        log.id,
-        log.chore_id,
-        log.done_at
-      );
-    }
-
-    await db.execAsync('PRAGMA foreign_keys = ON;');
     
     alert('バックアップからの復元が完了しました');
   } catch (error) {
