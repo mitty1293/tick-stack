@@ -1,57 +1,26 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import { View, FlatList, StyleSheet, Text, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChoreItem } from '../components/ChoreItem';
 import { AddChoreForm } from '../components/AddChoreForm';
-import { getChoresWithLastLog, addChore, updateChore, deleteChore, addChoreLog, ChoreWithLastLog } from '../db/queries';
-import { exportData, importData } from '../services/backup';
+import { useChores } from '../hooks/useChores';
+import { exportData } from '../services/backup';
 
 export const MainScreen: React.FC = () => {
-  const [chores, setChores] = useState<ChoreWithLastLog[]>([]);
-
-  const loadData = useCallback(async () => {
-    try {
-      const data = await getChoresWithLastLog();
-      setChores(data);
-    } catch (error) {
-      console.error('Failed to load chores:', error);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
-
-  const handleAdd = async (name: string, interval: number) => {
-    await addChore(name, interval);
-    await loadData();
-  };
-
-  const handleUpdate = async (id: number, name: string, interval: number) => {
-    await updateChore(id, name, interval);
-    await loadData();
-  };
-
-  const handleDelete = async (id: number) => {
-    await deleteChore(id);
-    await loadData();
-  };
-
-  const handleRecord = async (id: number) => {
-    await addChoreLog(id);
-    await loadData();
-  };
-
-  const handleImport = async () => {
-    await importData();
-    await loadData();
-  };
+  const {
+    chores,
+    handleAdd,
+    handleUpdate,
+    handleDelete,
+    handleRecord,
+    handleImport,
+  } = useChores();
 
   return (
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+        behavior="padding"
       >
         <View style={styles.header}>
           <Text style={styles.title}>TickStack</Text>

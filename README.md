@@ -29,6 +29,40 @@
    ```
 3. スマートフォンに「Expo Go」アプリをインストールし、ターミナルに表示されたQRコードを読み込むことで実機で動作確認ができます。
 
+### Androidアプリ（.apkファイル）のビルド手順
+
+実機に直接インストールできる `.apk` ファイルを作成するには、Expo Application Services (EAS) CLI を使用します。
+
+1. EAS CLI をグローバルにインストールします（初回のみ）。
+   ```bash
+   npm install -g eas-cli
+   ```
+2. Expoアカウントにログインします。
+   ```bash
+   eas login
+   ```
+3. プロジェクトのビルド設定を初期化します（初回のみ）。
+   ```bash
+   eas build:configure
+   ```
+4. `eas.json` ファイルを開き、`build.preview.android.buildType` に `"apk"` が設定されているか確認・追記します。
+   ```json
+   {
+     "build": {
+       "preview": {
+         "android": {
+           "buildType": "apk"
+         }
+       }
+     }
+   }
+   ```
+5. 以下のコマンドを実行してビルドを開始します。
+   ```bash
+   eas build -p android --profile preview
+   ```
+6. ビルドが完了すると、`.apk` ファイルをダウンロードするためのリンクが表示されます。ダウンロードしたファイルをAndroid端末に転送してインストールしてください。
+
 ## データ構造
 
 データはフラットに管理され、主に以下の2つのテーブルで構成されています。

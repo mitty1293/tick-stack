@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { ChoreWithLastLog } from '../db/queries';
 
 interface Props {
@@ -20,7 +20,7 @@ export const ChoreItem: React.FC<Props> = ({ chore, onRecord, onUpdate, onDelete
       onUpdate(chore.id, editName.trim(), interval);
       setExpanded(false);
     } else {
-      alert('正しい名称と間隔を入力してください');
+      Alert.alert('入力エラー', '正しい名称と間隔を入力してください');
     }
   };
 
